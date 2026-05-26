@@ -1,0 +1,139 @@
+    def _build_youtube_tab(self, parent):
+        """Tab 3: Lấy từ YouTube (Transcript)"""
+        # Title
+        title_label = ctk.CTkLabel(
+            parent,
+            text="Trích xuất phụ đề từ video YouTube",
+            font=(FONTS["primary"], FONT_SIZES["heading_2"], "bold"),
+            text_color=COLORS["text_primary"]
+        )
+        title_label.pack(pady=(SPACING["lg"], SPACING["md"]))
+        
+        # URL Input
+        ctk.CTkLabel(
+            parent,
+            text="URL Video YouTube:",
+            font=(FONTS["primary"], FONT_SIZES["body"], "bold"),
+            text_color=COLORS["text_primary"],
+            anchor="w"
+        ).pack(fill="x", pady=(0, SPACING["xs"]))
+        
+        self.youtube_url = ctk.CTkEntry(
+            parent,
+            placeholder_text="https://www.youtube.com/watch?v=...",
+            fg_color=COLORS["background"],
+            border_color=COLORS["border"],
+            text_color=COLORS["text_primary"],
+            placeholder_text_color=COLORS["text_disabled"],
+            font=(FONTS["primary"], FONT_SIZES["body"]),
+            corner_radius=RADIUS["sm"],
+            height=40
+        )
+        self.youtube_url.pack(fill="x", pady=(0, SPACING["md"]))
+        
+        # Language Selection
+        lang_frame = ctk.CTkFrame(parent, fg_color="transparent")
+        lang_frame.pack(fill="x", pady=(0, SPACING["md"]))
+        
+        ctk.CTkLabel(
+            lang_frame,
+            text="Ngôn ngữ ưu tiên:",
+            font=(FONTS["primary"], FONT_SIZES["body_small"]),
+            text_color=COLORS["text_secondary"]
+        ).pack(anchor="w")
+        
+        self.youtube_lang = ctk.CTkComboBox(
+            lang_frame,
+            values=["Vietnamese", "English", "Vietnamese + English"],
+            fg_color=COLORS["background"],
+            border_color=COLORS["border"],
+            button_color=COLORS["primary"],
+            button_hover_color=COLORS["primary_hover"],
+            dropdown_fg_color=COLORS["surface"],
+            font=(FONTS["primary"], FONT_SIZES["body"]),
+            corner_radius=RADIUS["sm"],
+            height=40
+        )
+        self.youtube_lang.pack(fill="x", pady=(SPACING["xs"], 0))
+        self.youtube_lang.set("Vietnamese")
+        
+        # Info
+        info = ctk.CTkLabel(
+            parent,
+            text="💡 Chỉ video có phụ đề mới lấy được transcript",
+            font=(FONTS["primary"], FONT_SIZES["body_small"]),
+            text_color=COLORS["text_secondary"]
+        )
+        info.pack(pady=SPACING["md"])
+        
+        # Fetch button
+        self.youtube_btn = ctk.CTkButton(
+            parent,
+            text="🎬 Lấy Kịch Bản",
+            fg_color=COLORS["success"],
+            hover_color=COLORS["primary_hover"],
+            text_color="#FFFFFF",
+            font=(FONTS["primary"], FONT_SIZES["button"], "bold"),
+            corner_radius=RADIUS["md"],
+            height=48,
+            command=self._fetch_youtube_transcript
+        )
+        self.youtube_btn.pack(fill="x", pady=SPACING["md"])
+    
+    def _fetch_youtube_transcript(self):
+        """Xử lý lấy transcript từ YouTube"""
+        # Validation
+        url = self.youtube_url.get().strip()
+        if not url:
+            self._show_error("Vui lòng nhập URL YouTube!")
+            return
+        
+        # Extract video ID
+        video_id = extract_video_id(url)
+        if not video_id:
+            self._show_error("URL không hợp lệ! Vui lòng nhập URL YouTube hợp lệ.")
+            return
+        
+        if self.is_processing:
+            return
+        
+        # Get language preference
+        lang_choice = self.youtube_lang.get()
+        languages = {
+            "Vietnamese": ['vi'],
+            "English": ['en'],
+            "Vietnamese + English": ['vi', 'en']
+        }.get(lang_choice, ['vi', 'en'])
+        
+        # Disable button, show loading
+        self.is_processing = True
+        self.youtube_btn.configure(text="⏳ Đang lấy transcript...", state="disabled")
+        
+        # Run in thread
+        def task():
+            try:
+                # Call YouTube API
+                transcript_text, language_used = get_transcript(video_id, languages)
+                
+                # Success
+                self.after(0, lambda: self._on_youtube_success(transcript_text, language_used))
+            except Exception as e:
+                # Error
+                error_msg = f"❌ Lỗi: {str(e)}"
+                self.after(0, lambda: self._on_youtube_error(error_msg))
+        
+        threading.Thread(target=task, daemon=True).start()
+    
+    def _on_youtube_success(self, transcript_text: str, language_used: str):
+        """Callback khi lấy transcript thành công"""
+        self.is_processing = False
+        self.youtube_btn.configure(text="🎬 Lấy Kịch Bản", state="normal")
+        
+        # Show result dialog (reuse the same dialog as rewrite/create)
+        self._show_result_dialog(transcript_text, youtube_lang=language_used)
+    
+    def _on_youtube_error(self, error_msg: str):
+        """Callback khi có lỗi"""
+        self.is_processing = False
+        self.youtube_btn.configure(text="🎬 Lấy Kịch Bản", state="normal")
+        self._show_error(error_msg)

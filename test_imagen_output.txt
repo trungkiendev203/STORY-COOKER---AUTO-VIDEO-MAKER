@@ -1,0 +1,205 @@
+﻿python : Traceback 
+(most recent call 
+last):
+At line:1 char:1
++ python 
+test_imagen.py 2>&1 | 
+Out-File -FilePath 
+test_imagen_output.tx 
+...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (Traceback (mo   
+ st recent call las    
+t)::String) [], Re    
+moteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+  File "C:\Users\kiend\
+STORY-COOKER\test_image
+n.py", line 24, in 
+<module>
+    response = client.m
+odels.generate_images(
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\models.py", line 
+5744, in 
+generate_images
+    api_response = 
+self._generate_images(
+                   
+^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\models.py", line 
+4480, in 
+_generate_images
+    response = self._ap
+i_client.request(
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\_api_client.py", 
+line 1386, in request
+    response = self._re
+quest(http_request, 
+http_options, 
+stream=False)
+               ^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\_api_client.py", 
+line 1222, in _request
+    return self._retry(
+self._request_once, 
+http_request, stream)  
+# type: 
+ignore[no-any-return]
+           ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\tenacity\
+__init__.py", line 
+470, in __call__
+    do = self.iter(retr
+y_state=retry_state)
+         ^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\tenacity\
+__init__.py", line 
+371, in iter
+    result = 
+action(retry_state)
+             
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\tenacity\
+__init__.py", line 
+413, in exc_check
+    raise 
+retry_exc.reraise()
+          
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\tenacity\
+__init__.py", line 
+184, in reraise
+    raise self.last_att
+empt.result()
+          ^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+AppData\Local\Programs\
+Python\Python311\Lib\co
+ncurrent\futures\_base.
+py", line 449, in 
+result
+    return 
+self.__get_result()
+           
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+AppData\Local\Programs\
+Python\Python311\Lib\co
+ncurrent\futures\_base.
+py", line 401, in 
+__get_result
+    raise 
+self._exception
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\tenacity\
+__init__.py", line 
+473, in __call__
+    result = fn(*args, 
+**kwargs)
+             
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\_api_client.py", 
+line 1199, in 
+_request_once
+    errors.APIError.rai
+se_for_response(respons
+e)
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\errors.py", line 
+134, in 
+raise_for_response
+    cls.raise_error(res
+ponse.status_code, 
+response_json, 
+response)
+  File "C:\Users\kiend\
+STORY-COOKER\.venv\Lib\
+site-packages\google\ge
+nai\errors.py", line 
+159, in raise_error
+    raise ClientError(s
+tatus_code, 
+response_json, 
+response)
+google.genai.errors.Cli
+entError: 404 
+NOT_FOUND. {'error': 
+{'code': 404, 
+'message': 'models/imag
+en-3.0-generate-002 is 
+not found for API 
+version v1beta, or is 
+not supported for 
+predict. Call 
+ListModels to see the 
+list of available 
+models and their 
+supported methods.', 
+'status': 'NOT_FOUND'}}
+API Key: AIzaSyBD...SQPA
+Client created OK
+
+Available model methods:
+  - compute_tokens
+  - count_tokens
+  - delete
+  - edit_image
+  - embed_content
+  - generate_content
+  - generate_content_stream
+  - generate_images
+  - generate_videos
+  - get
+  - list
+  - recontext_image
+  - segment_image
+  - update
+  - upscale_image
+  - vertexai
+
+Trying generate_images...
+
+ERROR: ClientError: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/imagen-3.0-generate-002 is not found for API version v1beta, or is not supported for predict. Call ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}

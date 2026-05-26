@@ -1,0 +1,2409 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/models": {
+      "get": {
+        "summary": "Available Models",
+        "description": "Show available models.",
+        "operationId": "available_models_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Health check.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/terminate": {
+      "get": {
+        "summary": "Terminate",
+        "description": "Terminate server.",
+        "operationId": "terminate_terminate_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "Chat Completions V1",
+        "description": "Completion API similar to OpenAI's API.\n\nRefer to  `https://platform.openai.com/docs/api-reference/chat/create`\nfor the API specification.\n\nThe request should be a JSON object with the following fields:\n- model: model name. Available from /v1/models.\n- messages: string prompt or chat history in OpenAI format. Chat history\n    example: `[{\"role\": \"user\", \"content\": \"hi\"}]`.\n- temperature (float): to modulate the next token probability\n- top_p (float): If set to float < 1, only the smallest set of most\n    probable tokens with probabilities that add up to top_p or higher\n    are kept for generation.\n- n (int): How many chat completion choices to generate for each input\n    message. **Only support one here**.\n- stream: whether to stream the results or not. Default to false.\n- stream_options: Options for streaming response. Only set this when you\n    set stream: true.\n- max_completion_tokens (int | None): output token nums. Default to None.\n- max_tokens (int | None): output token nums. Default to None.\n    Deprecated: Use max_completion_tokens instead.\n- repetition_penalty (float): The parameter for repetition penalty.\n    1.0 means no penalty\n- stop (str | List[str] | None): To stop generating further\n    tokens. Only accept stop words that's encoded to one token idex.\n- response_format (Dict | None): To generate response according to given\n    schema. Examples: `{\"type\": \"json_schema\", \"json_schema\": {\"name\":\n    \"test\",\"schema\": {\"properties\": {\"name\": {\"type\": \"string\"}},\n    \"required\": [\"name\"], \"type\": \"object\"}}}`\n    or `{\"type\": \"regex_schema\", \"regex_schema\": \"call me [A-Za-z]{1,10}\"}`\n- logit_bias (Dict): Bias to logits. Only supported in pytorch engine.\n- tools (List): A list of tools the model may call. Currently, only\n    internlm2 functions are supported as a tool. Use this to specify a\n    list of functions for which the model can generate JSON inputs.\n- tool_choice (str | object): Controls which (if any) tool is called by\n    the model. `none` means the model will not call any tool and instead\n    generates a message. Specifying a particular tool via {\"type\":\n    \"function\", \"function\": {\"name\": \"my_function\"}} forces the model to\n    call that tool. `auto` or `required` will put all the tools information\n    to the model.\n\nAdditional arguments supported by LMDeploy:\n- top_k (int): The number of the highest probability vocabulary\n    tokens to keep for top-k-filtering\n- ignore_eos (bool): indicator for ignoring eos\n- skip_special_tokens (bool): Whether or not to remove special tokens\n    in the decoding. Default to be True.\n- spaces_between_special_tokens (bool): Whether or not to add spaces\n    around special tokens. The behavior of Fast tokenizers is to have\n    this to False. This is setup to True in slow tokenizers.\n- min_new_tokens (int): To generate at least numbers of tokens.\n- min_p (float): Minimum token probability, which will be scaled by the\n    probability of the most likely token. It must be a value between\n    0 and 1. Typical values are in the 0.01-0.2 range, comparably\n    selective as setting `top_p` in the 0.99-0.8 range (use the\n    opposite of normal `top_p` values)\n\nCurrently we do not support the following features:\n- presence_penalty (replaced with repetition_penalty)\n- frequency_penalty (replaced with repetition_penalty)",
+        "operationId": "chat_completions_v1_v1_chat_completions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatCompletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/completions": {
+      "post": {
+        "summary": "Completions V1",
+        "description": "Completion API similar to OpenAI's API.\n\nGo to `https://platform.openai.com/docs/api-reference/completions/create`\nfor the API specification.\n\nThe request should be a JSON object with the following fields:\n- model (str): model name. Available from /v1/models.\n- prompt (str): the input prompt.\n- suffix (str): The suffix that comes after a completion of inserted text.\n- max_completion_tokens (int | None): output token nums. Default to None.\n- max_tokens (int | None): output token nums. Default to 16.\n    Deprecated: Use max_completion_tokens instead.\n- temperature (float): to modulate the next token probability\n- top_p (float): If set to float < 1, only the smallest set of most\n    probable tokens with probabilities that add up to top_p or higher\n    are kept for generation.\n- n (int): How many chat completion choices to generate for each input\n    message. **Only support one here**.\n- stream: whether to stream the results or not. Default to false.\n- stream_options: Options for streaming response. Only set this when you\n    set stream: true.\n- repetition_penalty (float): The parameter for repetition penalty.\n    1.0 means no penalty\n- user (str): A unique identifier representing your end-user.\n- stop (str | List[str] | None): To stop generating further\n    tokens. Only accept stop words that's encoded to one token idex.\n\nAdditional arguments supported by LMDeploy:\n- ignore_eos (bool): indicator for ignoring eos\n- skip_special_tokens (bool): Whether or not to remove special tokens\n    in the decoding. Default to be True.\n- spaces_between_special_tokens (bool): Whether or not to add spaces\n    around special tokens. The behavior of Fast tokenizers is to have\n    this to False. This is setup to True in slow tokenizers.\n- top_k (int): The number of the highest probability vocabulary\n    tokens to keep for top-k-filtering\n- min_p (float): Minimum token probability, which will be scaled by the\n    probability of the most likely token. It must be a value between\n    0 and 1. Typical values are in the 0.01-0.2 range, comparably\n    selective as setting `top_p` in the 0.99-0.8 range (use the\n    opposite of normal `top_p` values)\n\nCurrently we do not support the following features:\n- logprobs (not supported yet)\n- presence_penalty (replaced with repetition_penalty)\n- frequency_penalty (replaced with repetition_penalty)",
+        "operationId": "completions_v1_v1_completions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/generate": {
+      "post": {
+        "summary": "Generate",
+        "operationId": "generate_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateReqInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/embeddings": {
+      "post": {
+        "tags": [
+          "unsupported"
+        ],
+        "summary": "Create Embeddings",
+        "description": "Creates embeddings for the text.",
+        "operationId": "create_embeddings_v1_embeddings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbeddingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/encode": {
+      "post": {
+        "summary": "Encode",
+        "description": "Encode prompts.\n\nThe request should be a JSON object with the following fields:\n- input: the prompt to be encoded. In str or List[str] format.\n- do_preprocess: whether do preprocess or not. Default to False.\n- add_bos: True when it is the beginning of a conversation. False when it\n    is not. Default to True.",
+        "operationId": "encode_v1_encode_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EncodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/pooling": {
+      "post": {
+        "summary": "Pooling",
+        "description": "Pooling prompts for reward model.\n\nIn vLLM documentation, https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html#pooling-api_1,\nthe input format of Pooling API is the same as Embeddings API.\n\nGo to https://platform.openai.com/docs/api-reference/embeddings/create\nfor the Embeddings API specification.\n\nThe request should be a JSON object with the following fields:\n- model (str): model name. Available from /v1/models.\n- input (List[int] | List[List[int]] | str | List[str]): input text to be embed",
+        "operationId": "pooling_pooling_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PoolingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/update_weights": {
+      "post": {
+        "summary": "Update Params",
+        "description": "Update weights for the model.",
+        "operationId": "update_params_update_weights_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateParamsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/sleep": {
+      "post": {
+        "summary": "Sleep",
+        "operationId": "sleep_sleep_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/wakeup": {
+      "post": {
+        "summary": "Wakeup",
+        "operationId": "wakeup_wakeup_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/is_sleeping": {
+      "get": {
+        "summary": "Is Sleeping",
+        "operationId": "is_sleeping_is_sleeping_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/distserve/engine_info": {
+      "get": {
+        "summary": "Engine Info",
+        "operationId": "engine_info_distserve_engine_info_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distserve/p2p_initialize": {
+      "post": {
+        "summary": "P2P Initialize",
+        "operationId": "p2p_initialize_distserve_p2p_initialize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistServeInitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distserve/p2p_connect": {
+      "post": {
+        "summary": "P2P Connect",
+        "operationId": "p2p_connect_distserve_p2p_connect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistServeConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distserve/p2p_drop_connect": {
+      "post": {
+        "summary": "P2P Drop Connect",
+        "operationId": "p2p_drop_connect_distserve_p2p_drop_connect_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistServeDropConnectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/distserve/free_cache": {
+      "post": {
+        "summary": "Free Cache",
+        "operationId": "free_cache_distserve_free_cache_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistServeCacheFreeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/abort_request": {
+      "post": {
+        "summary": "Abort Request",
+        "description": "Abort an ongoing request.",
+        "operationId": "abort_request_abort_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbortRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat/interactive": {
+      "post": {
+        "summary": "Chat Interactive V1",
+        "operationId": "chat_interactive_v1_v1_chat_interactive_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "title": "Request"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AbortRequest": {
+        "properties": {
+          "abort_all": {
+            "type": "boolean",
+            "title": "Abort All",
+            "default": false
+          },
+          "finished_reason": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished Reason"
+          },
+          "abort_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abort Message"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "default": -1
+          }
+        },
+        "type": "object",
+        "title": "AbortRequest"
+      },
+      "ChatCompletionRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "messages": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Messages",
+            "examples": [
+              [
+                {
+                  "content": "hi",
+                  "role": "user"
+                }
+              ]
+            ]
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature",
+            "default": 0.7
+          },
+          "top_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top P",
+            "default": 1.0
+          },
+          "tools": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Tool"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tools",
+            "examples": [
+              null
+            ]
+          },
+          "tool_choice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolChoice"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "required",
+                  "none"
+                ]
+              }
+            ],
+            "title": "Tool Choice",
+            "default": "auto",
+            "examples": [
+              "none"
+            ]
+          },
+          "logprobs": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logprobs",
+            "default": false
+          },
+          "top_logprobs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Logprobs"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N",
+            "default": 1
+          },
+          "logit_bias": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logit Bias",
+            "examples": [
+              null
+            ]
+          },
+          "max_completion_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Completion Tokens",
+            "description": "An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and reasoning tokens",
+            "examples": [
+              null
+            ]
+          },
+          "max_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Tokens",
+            "deprecated": true,
+            "examples": [
+              null
+            ]
+          },
+          "stop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop",
+            "examples": [
+              null
+            ]
+          },
+          "stream": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream",
+            "default": false
+          },
+          "stream_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamOptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ]
+          },
+          "presence_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presence Penalty",
+            "default": 0.0
+          },
+          "frequency_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Penalty",
+            "default": 0.0
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          },
+          "reasoning_effort": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Effort"
+          },
+          "response_format": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResponseFormat"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ]
+          },
+          "do_preprocess": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Do Preprocess",
+            "default": true
+          },
+          "repetition_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repetition Penalty",
+            "default": 1.0
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "default": -1
+          },
+          "ignore_eos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ignore Eos",
+            "default": false
+          },
+          "skip_special_tokens": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Special Tokens",
+            "default": true
+          },
+          "spaces_between_special_tokens": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spaces Between Special Tokens",
+            "default": true
+          },
+          "top_k": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top K",
+            "default": 40
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "min_new_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min New Tokens",
+            "examples": [
+              null
+            ]
+          },
+          "min_p": {
+            "type": "number",
+            "title": "Min P",
+            "default": 0.0
+          },
+          "enable_thinking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enable Thinking"
+          },
+          "return_token_ids": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Token Ids",
+            "default": false
+          },
+          "include_stop_str_in_output": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Stop Str In Output",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "messages"
+        ],
+        "title": "ChatCompletionRequest",
+        "description": "Chat completion request."
+      },
+      "CompletionRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {},
+                "type": "array"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "suffix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suffix"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature",
+            "default": 0.7
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N",
+            "default": 1
+          },
+          "logprobs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logprobs"
+          },
+          "max_completion_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Completion Tokens",
+            "description": "An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and reasoning tokens",
+            "examples": [
+              null
+            ]
+          },
+          "max_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Tokens",
+            "default": 16,
+            "deprecated": true,
+            "examples": [
+              16
+            ]
+          },
+          "stop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop",
+            "examples": [
+              null
+            ]
+          },
+          "stream": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream",
+            "default": false
+          },
+          "stream_options": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StreamOptions"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "examples": [
+              null
+            ]
+          },
+          "top_p": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top P",
+            "default": 1.0
+          },
+          "echo": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Echo",
+            "default": false
+          },
+          "presence_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presence Penalty",
+            "default": 0.0
+          },
+          "frequency_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frequency Penalty",
+            "default": 0.0
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          },
+          "repetition_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repetition Penalty",
+            "default": 1.0
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "default": -1
+          },
+          "ignore_eos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ignore Eos",
+            "default": false
+          },
+          "skip_special_tokens": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Special Tokens",
+            "default": true
+          },
+          "spaces_between_special_tokens": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spaces Between Special Tokens",
+            "default": true
+          },
+          "top_k": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top K",
+            "default": 40
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "min_p": {
+            "type": "number",
+            "title": "Min P",
+            "default": 0.0
+          },
+          "return_token_ids": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Token Ids",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "title": "CompletionRequest",
+        "description": "Completion request."
+      },
+      "DistServeCacheFreeRequest": {
+        "properties": {
+          "remote_engine_id": {
+            "type": "string",
+            "title": "Remote Engine Id"
+          },
+          "remote_session_id": {
+            "type": "integer",
+            "title": "Remote Session Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "remote_engine_id",
+          "remote_session_id"
+        ],
+        "title": "DistServeCacheFreeRequest"
+      },
+      "DistServeConnectionRequest": {
+        "properties": {
+          "protocol": {
+            "$ref": "#/components/schemas/MigrationProtocol"
+          },
+          "remote_engine_id": {
+            "type": "string",
+            "title": "Remote Engine Id"
+          },
+          "remote_engine_endpoint_info": {
+            "$ref": "#/components/schemas/DistServeEngineEndpointInfo"
+          },
+          "remote_kvtransfer_endpoint_info": {
+            "items": {
+              "$ref": "#/components/schemas/DistServeKVTransferEndpointInfo"
+            },
+            "type": "array",
+            "title": "Remote Kvtransfer Endpoint Info"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocol",
+          "remote_engine_id",
+          "remote_engine_endpoint_info",
+          "remote_kvtransfer_endpoint_info"
+        ],
+        "title": "DistServeConnectionRequest"
+      },
+      "DistServeDropConnectionRequest": {
+        "properties": {
+          "engine_id": {
+            "type": "string",
+            "title": "Engine Id"
+          },
+          "remote_engine_id": {
+            "type": "string",
+            "title": "Remote Engine Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine_id",
+          "remote_engine_id"
+        ],
+        "title": "DistServeDropConnectionRequest"
+      },
+      "DistServeEngineConfig": {
+        "properties": {
+          "tp_size": {
+            "type": "integer",
+            "title": "Tp Size"
+          },
+          "ep_size": {
+            "type": "integer",
+            "title": "Ep Size"
+          },
+          "dp_size": {
+            "type": "integer",
+            "title": "Dp Size"
+          },
+          "pp_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pp Size"
+          },
+          "dp_rank": {
+            "type": "integer",
+            "title": "Dp Rank"
+          },
+          "block_size": {
+            "type": "integer",
+            "title": "Block Size"
+          },
+          "num_cpu_blocks": {
+            "type": "integer",
+            "title": "Num Cpu Blocks"
+          },
+          "num_gpu_blocks": {
+            "type": "integer",
+            "title": "Num Gpu Blocks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tp_size",
+          "ep_size",
+          "dp_size",
+          "pp_size",
+          "dp_rank",
+          "block_size",
+          "num_cpu_blocks",
+          "num_gpu_blocks"
+        ],
+        "title": "DistServeEngineConfig",
+        "description": "DistServe Engine Config.\n\nIn Disaggregated LLM Serving, we need to get engine info of each\nPD Peer for the following reason:\n    1. Cache: The stride of cache block for correct offset of KV Transfer.\n    2. Parallel: Prefill and decode use different parallel strategy to\n        achieve high SLO Attainment or high throughput. In this situation,\n        we need to caclculate which prefill-decode worker peers need to connect.\n        For example, prefill worker use pp4 and decode worker use tp2pp2,\n        the perfill-decode worker conn peer is (0, 0), (0, 1), (1, 0), (1, 1),\n        (2, 2), (2, 3), (3, 2), (3, 3). Instead, under the situation of\n        (tp4, tp4), perfill-decode worker conn peer is (0, 0), (1, 1), (2, 2),\n        (3, 3)."
+      },
+      "DistServeEngineEndpointInfo": {
+        "properties": {
+          "zmq_address": {
+            "type": "string",
+            "title": "Zmq Address"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zmq_address"
+        ],
+        "title": "DistServeEngineEndpointInfo"
+      },
+      "DistServeInitRequest": {
+        "properties": {
+          "local_engine_id": {
+            "type": "string",
+            "title": "Local Engine Id"
+          },
+          "local_engine_config": {
+            "$ref": "#/components/schemas/DistServeEngineConfig"
+          },
+          "remote_engine_id": {
+            "type": "string",
+            "title": "Remote Engine Id"
+          },
+          "remote_engine_config": {
+            "$ref": "#/components/schemas/DistServeEngineConfig"
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/MigrationProtocol"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "tcp_config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistServeTCPConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rdma_config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistServeRDMAConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nvlink_config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistServeNVLinkConfig"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "local_engine_id",
+          "local_engine_config",
+          "remote_engine_id",
+          "remote_engine_config",
+          "protocol"
+        ],
+        "title": "DistServeInitRequest"
+      },
+      "DistServeKVTransferEndpointInfo": {
+        "properties": {
+          "protocol": {
+            "$ref": "#/components/schemas/MigrationProtocol"
+          },
+          "endpoint_info": {
+            "type": "string",
+            "title": "Endpoint Info"
+          }
+        },
+        "type": "object",
+        "required": [
+          "protocol",
+          "endpoint_info"
+        ],
+        "title": "DistServeKVTransferEndpointInfo"
+      },
+      "DistServeNVLinkConfig": {
+        "properties": {},
+        "type": "object",
+        "title": "DistServeNVLinkConfig",
+        "description": "TODO: Add NVLink Protocol"
+      },
+      "DistServeRDMAConfig": {
+        "properties": {
+          "with_gdr": {
+            "type": "boolean",
+            "title": "With Gdr",
+            "default": true
+          },
+          "link_type": {
+            "$ref": "#/components/schemas/RDMALinkType",
+            "default": 2
+          }
+        },
+        "type": "object",
+        "title": "DistServeRDMAConfig",
+        "description": "DistServe RDMA Config.\n\nArgs:\n    with_gdr: default to True.\n    link_type: default to `RDMALinkType.RoCE`.\n\nWarning: Only GDR is supported by now.\nWarning: Technically, both RoCE and IB are supported.\n    However, IB mode is not tested because of unavailable\n    testing envoriment."
+      },
+      "DistServeTCPConfig": {
+        "properties": {},
+        "type": "object",
+        "title": "DistServeTCPConfig",
+        "description": "TODO: Add TCP Protocol"
+      },
+      "EmbeddingsRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Input"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "input"
+        ],
+        "title": "EmbeddingsRequest",
+        "description": "Embedding request."
+      },
+      "EncodeRequest": {
+        "properties": {
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Input"
+          },
+          "do_preprocess": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Do Preprocess",
+            "default": false
+          },
+          "add_bos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Add Bos",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "input"
+        ],
+        "title": "EncodeRequest",
+        "description": "Encode request."
+      },
+      "Function": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "examples": [
+              null
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "parameters": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parameters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "Function",
+        "description": "Function descriptions."
+      },
+      "GenerateReqInput": {
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "default": -1
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "input_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Ids"
+          },
+          "image_data": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Data"
+          },
+          "return_logprob": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Logprob"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "title": "Max Tokens",
+            "default": 128
+          },
+          "stop": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop"
+          },
+          "stop_token_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Token Ids"
+          },
+          "stream": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stream",
+            "default": false
+          },
+          "temperature": {
+            "type": "number",
+            "title": "Temperature",
+            "default": 1.0
+          },
+          "repetition_penalty": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repetition Penalty",
+            "default": 1.0
+          },
+          "ignore_eos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ignore Eos",
+            "default": false
+          },
+          "top_p": {
+            "type": "number",
+            "title": "Top P",
+            "default": 1.0
+          },
+          "top_k": {
+            "type": "integer",
+            "title": "Top K",
+            "default": 0
+          },
+          "min_p": {
+            "type": "number",
+            "title": "Min P",
+            "default": 0.0
+          },
+          "skip_special_tokens": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skip Special Tokens",
+            "default": true
+          },
+          "spaces_between_special_tokens": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spaces Between Special Tokens",
+            "default": true
+          },
+          "include_stop_str_in_output": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Stop Str In Output",
+            "default": false
+          },
+          "return_routed_experts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Routed Experts",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "GenerateReqInput"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "JsonSchema": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schema",
+            "examples": [
+              null
+            ]
+          },
+          "strict": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strict",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "JsonSchema"
+      },
+      "MigrationProtocol": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "MigrationProtocol",
+        "description": "Migration Transport Protocol.\n\nAttributes:\n    RDMA: IB or RoCEv1/v2.\n    NVLINK: High device-to-device link.\n\nWarning: By now, only `GPU Directed RDMA` is supported in DistServe.\n    We preserve several protocol and will be implemented in the future."
+      },
+      "PoolingRequest": {
+        "properties": {
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "input": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "items": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Input"
+          },
+          "encoding_format": {
+            "type": "string",
+            "enum": [
+              "float",
+              "base64"
+            ],
+            "title": "Encoding Format",
+            "default": "float"
+          },
+          "dimensions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimensions"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "input"
+        ],
+        "title": "PoolingRequest",
+        "description": "Pooling request.\n\nCurrently we follow vLLM API protocol,\nhttps://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/openai/protocol.py#L1174\n\nNotice that ideally we should reuse the input format of embedding API\nhttps://github.com/vllm-project/vllm/blob/main/vllm/entrypoints/openai/protocol.py#L1174\nhttps://github.com/sgl-project/sglang/blob/main/python/sglang/srt/entrypoints/http_server.py#L383"
+      },
+      "RDMALinkType": {
+        "type": "integer",
+        "enum": [
+          1,
+          2
+        ],
+        "title": "RDMALinkType",
+        "description": "RDMA Link Type."
+      },
+      "ResponseFormat": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "json_object",
+              "json_schema",
+              "regex_schema"
+            ],
+            "title": "Type"
+          },
+          "json_schema": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonSchema"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regex_schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regex Schema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "title": "ResponseFormat"
+      },
+      "StreamOptions": {
+        "properties": {
+          "include_usage": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include Usage",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "StreamOptions",
+        "description": "The stream options."
+      },
+      "Tool": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "function",
+            "examples": [
+              "function"
+            ]
+          },
+          "function": {
+            "$ref": "#/components/schemas/Function"
+          }
+        },
+        "type": "object",
+        "required": [
+          "function"
+        ],
+        "title": "Tool",
+        "description": "Function wrapper."
+      },
+      "ToolChoice": {
+        "properties": {
+          "function": {
+            "$ref": "#/components/schemas/ToolChoiceFuncName"
+          },
+          "type": {
+            "type": "string",
+            "const": "function",
+            "title": "Type",
+            "default": "function",
+            "examples": [
+              "function"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "function"
+        ],
+        "title": "ToolChoice",
+        "description": "The tool choice definition."
+      },
+      "ToolChoiceFuncName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ToolChoiceFuncName",
+        "description": "The name of tool choice function."
+      },
+      "UpdateParamsRequest": {
+        "properties": {
+          "serialized_named_tensors": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            ],
+            "title": "Serialized Named Tensors"
+          },
+          "load_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load Format"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "serialized_named_tensors"
+        ],
+        "title": "UpdateParamsRequest",
+        "description": "Update weights request."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

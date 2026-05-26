@@ -1,0 +1,34 @@
+{
+  "presets": [
+    {
+      "id": "chinese_wuxia_v1",
+      "name": "Kiếm Hiệp Cổ Trang",
+      "version": "1.0",
+      "character_dna": "Mặc trang phục Hán phục truyền thống mềm mại, hoa văn lụa tinh xảo, tóc đen dài búi bằng trâm ngọc, tư thế uyển chuyển nhưng mạnh mẽ.",
+      "environment_dna": "Rừng trúc mờ sương, những ngôi chùa cổ soi bóng xuống mặt hồ tĩnh lặng, hoa anh đào rơi trong gió.",
+      "style_dna": "Góc quay rộng điện ảnh, hành động chậm (slow-motion), độ tương phản cao, ánh sáng giờ vàng ấm áp, độ phân giải 8k, hiệu ứng hạt phim.",
+      "aspect_ratio": "16:9",
+      "duration": 8
+    },
+    {
+      "id": "cyberpunk_neon_v1",
+      "name": "Cyberpunk Tương Lai",
+      "version": "1.0",
+      "character_dna": "Các bộ phận robot phát sáng xanh lam, áo khoác da bóng bẩy, kính râm tương lai, tóc nhuộm neon rối bời.",
+      "environment_dna": "Đường phố thành phố tương lai trơn trượt vì mưa, những biển quảng cáo ba chiều khổng lồ, ngõ tối với ánh đèn neon nhấp nháy.",
+      "style_dna": "Bảng màu xanh lam và đỏ tươi rực rỡ, hiệu ứng lóe sáng anamorphic, sương mù khí quyển dày đặc, phong cách noir gai góc.",
+      "aspect_ratio": "16:9",
+      "duration": 5
+    },
+    {
+      "id": "noir_mystery_v1",
+      "name": "Trinh Thám Phim Noir",
+      "version": "1.0",
+      "character_dna": "Người đàn ông mặc áo măng tô và đội mũ fedora, khuôn mặt bị che khuất một phần bởi bóng tối, đang hút thuốc, ánh mắt mệt mỏi.",
+      "environment_dna": "Câu lạc bộ jazz đầy khói với ánh đèn mờ, mưa đập vào cửa sổ trong một văn phòng tối, đèn đường phản chiếu trên nền đá cuội ướt.",
+      "style_dna": "Điện ảnh đen trắng, ánh sáng chiaroscuro kịch tính, bóng tối sắc nét, thẩm mỹ phim cổ điển những năm 1940.",
+      "aspect_ratio": "16:9",
+      "duration": 10
+    }
+  ]
+}

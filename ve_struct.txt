@@ -1,0 +1,49 @@
+python : Traceback 
+(most recent call 
+last):
+At line:1 char:1
++ python -c "
++ ~~~~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Traceba   
+ ck (most recent     
+call last)::Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+  File "<string>", 
+line 16, in <module>
+  File "C:\Users\kien
+d\AppData\Local\Progr
+ams\Python\Python311\
+Lib\encodings\cp1252.
+py", line 19, in 
+encode
+    return codecs.cha
+rmap_encode(input,sel
+f.errors,encoding_tab
+le)[0]
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^
+UnicodeEncodeError: 
+'charmap' codec 
+can't encode 
+characters in 
+position 66-67: 
+character maps to 
+<undefined>
+MODULE NAMES: ('os', 'requests', 'asyncio', 'edge_tts', 'typing', 'List', 'Tuple', 'Optional', 'pathlib', 'Path', 'vieneu', 'Vieneu', 'config', 'TTS_API_URL', 'TTS_MODEL_ID', 'VoiceEngine')
+
+CLASS: VoiceEngine
+  NAMES: ('__name__', '__module__', '__qualname__', '__doc__', '__init__', '_init_vieneu_client', 'bool', 'check_connection', 'str', 'List', 'Tuple', 'get_voices', 'generate_audio', '_generate_edge_tts')
+  METHOD: __init__
+    NAMES: ('TTS_API_URL', 'api_base', 'TTS_MODEL_ID', 'model_name', 'client', '_init_vieneu_client')
+    STRS: []
+  METHOD: _init_vieneu_client
+    NAMES: ('Vieneu', 'api_base', 'model_name', 'client', 'Exception', 'print')
